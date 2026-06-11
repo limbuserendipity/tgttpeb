@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Styler Settings</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0d10;
+            --card-bg: #12161f;
+            --card-border: #1e2533;
+            --accent-color: #7b2cbf;
+            --accent-glow: rgba(123, 44, 191, 0.4);
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            padding-bottom: 90px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Premium Header */
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-top: 10px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a29bfe, #7b2cbf, #e84393);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Controls Section */
+        .controls-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .select-wrapper {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: #1c212e;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 600;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .select-wrapper::after {
+            content: "▼";
+            font-size: 10px;
+            color: var(--text-muted);
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .btn {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .btn-accent:active {
+            transform: scale(0.95);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger-color);
+        }
+
+        .btn-danger:active {
+            background-color: rgba(239, 68, 68, 0.2);
+            transform: scale(0.95);
+        }
+
+        .icon-btn {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+        }
+
+        /* Alphabet Grid */
+        .grid-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 480px) {
+            .grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
+        }
+
+        .char-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .char-card:active {
+            transform: scale(0.92);
+        }
+
+        .char-card.mapped {
+            border-color: rgba(123, 44, 191, 0.6);
+            background: linear-gradient(145deg, #12161f, #181d29);
+        }
+
+        .char-card.unmapped {
+            border-style: dashed;
+            opacity: 0.6;
+        }
+
+        .char-letter {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .char-emoji {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .char-empty {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Modal Sheet */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #121620;
+            border-top: 1px solid var(--card-border);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px;
+            z-index: 101;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-sheet.active {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: #1a1e29;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background-color: #1a1e29;
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 12px 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .toast.active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast">Сохранено!</div>
+
+    <header>
+        <h1>Emoji Styler</h1>
+        <div class="subtitle">Настройка буквенных стилей бота</div>
+    </header>
+
+    <main>
+        <!-- Style Controls Card -->
+        <section class="controls-card">
+            <label>Активный шрифт</label>
+            <div class="control-row" style="margin-top: 6px;">
+                <div class="select-wrapper">
+                    <select id="style-select" onchange="changeActiveStyle()">
+                        <!-- Dynamic options -->
+                    </select>
+                </div>
+                <button class="btn btn-accent icon-btn" onclick="openAddStyleModal()" title="Создать новый стиль">+</button>
+                <button class="btn btn-danger icon-btn" id="btn-del-style" onclick="deleteCurrentStyle()" title="Удалить стиль">🗑️</button>
+            </div>
+        </section>
+
+        <!-- Alphabet Grid -->
+        <section>
+            <div class="grid-title">Символы текущего стиля:</div>
+            <div class="grid" id="char-grid">
+                <!-- Dynamic cards -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Mapping edit Modal Sheet -->
+    <div class="modal-overlay" id="edit-overlay" onclick="closeEditModal()"></div>
+    <div class="modal-sheet" id="edit-sheet">
+        <div class="modal-header">
+            <div class="modal-title" id="edit-title">Редактировать символ 'А'</div>
+            <button class="modal-close" onclick="closeEditModal()">×</button>
+        </div>
+        <div class="form-group">
+            <label for="input-emoji-id">ID кастомного эмодзи</label>
+            <input type="text" id="input-emoji-id" placeholder="Например: 5332738794665819928">
+        </div>
+        <div class="form-group">
+            <label for="input-fallback">Стандартный эмодзи (заглушка)</label>
+            <input type="text" id="input-fallback" maxlength="4" placeholder="Например: 🅰️ или оставить пустым">
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-danger" onclick="removeCharMapping()">Удалить связь</button>
+            <button class="btn btn-accent" onclick="saveCharMapping()">Сохранить</button>
+        </div>
+    </div>
+
+    <!-- Add Style Modal Sheet -->
+    <div class="modal-overlay" id="add-style-overlay" onclick="closeAddStyleModal()"></div>
+    <div class="modal-sheet" id="add-style-sheet">
+        <div class="modal-header">
+            <div class="modal-title">Создать новый стиль</div>
+            <button class="modal-close" onclick="closeAddStyleModal()">×</button>
+        </div>
+        <div class="form-group">
+            <label for="input-style-name">Название стиля (только англ. буквы и цифры)</label>
+            <input type="text" id="input-style-name" placeholder="Например: neon, gold">
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-danger" style="background-color: transparent; border: none; color: var(--text-muted);" onclick="closeAddStyleModal()">Отмена</button>
+            <button class="btn btn-accent" onclick="createStyle()">Создать</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Telegram Web App SDK
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        let userId = 0;
+        try {
+            // Get user_id from Telegram initData
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                userId = tg.initDataUnsafe.user.id;
+            }
+        } catch (e) {
+            console.error("Could not read telegram user id:", e);
+        }
+
+        // Fallback for local browser testing
+        if (!userId) {
+            userId = 6755629417; // Use user ID from logs for local mock
+        }
+
+        // Local state
+        let activeStyle = "default";
+        let styles = ["default"];
+        let mappings = {"default": {}};
+        let selectedChar = null;
+        let isChanged = false;
+
+        // Load data from python local server API
+        async function loadData() {
+            try {
+                // Fetch mapping from the Python local server api
+                const response = await fetch(`/api/get_mapping?user_id=${userId}`);
+                if (!response.ok) throw new Error("API error");
+                const data = await response.json();
+                
+                activeStyle = data.active_style;
+                styles = data.styles;
+                mappings = data.mappings;
+                
+                renderStylesDropdown();
+                renderGrid();
+                updateMainButton();
+            } catch (e) {
+                console.error("Error loading data from API:", e);
+                showToast("Ошибка подключения к серверу бота!");
+            }
+        }
+
+        function renderStylesDropdown() {
+            const select = document.getElementById("style-select");
+            select.innerHTML = "";
+            styles.forEach(style => {
+                const opt = document.createElement("option");
+                opt.value = style;
+                opt.textContent = style;
+                if (style === activeStyle) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+
+            // Disable delete for default style
+            const delBtn = document.getElementById("btn-del-style");
+            if (activeStyle === "default") {
+                delBtn.style.display = "none";
+            } else {
+                delBtn.style.display = "flex";
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById("char-grid");
+            grid.innerHTML = "";
+            
+            const currentStyleMap = mappings[activeStyle] || {};
+            
+            // Sort keys: Alphabet then numbers/symbols
+            const sortedKeys = Object.keys(currentStyleMap).sort((a, b) => {
+                const isRussian = c => /[а-яА-ЯёЁ]/.test(c);
+                const isEnglish = c => /[a-zA-Z]/.test(c);
+                if (isRussian(a) && !isRussian(b)) return -1;
+                if (!isRussian(a) && isRussian(b)) return 1;
+                if (isEnglish(a) && !isEnglish(b)) return -1;
+                if (!isEnglish(a) && isEnglish(b)) return 1;
+                return a.localeCompare(b);
+            });
+
+            sortedKeys.forEach(char => {
+                const val = currentStyleMap[char];
+                const card = document.createElement("div");
+                
+                let emojiMarkup = "";
+                let hasMapping = false;
+                
+                if (val) {
+                    hasMapping = true;
+                    if (typeof val === "object") {
+                        emojiMarkup = val.fallback || "⭐";
+                    } else {
+                        emojiMarkup = "⭐";
+                    }
+                }
+
+                card.className = `char-card ${hasMapping ? 'mapped' : 'unmapped'}`;
+                card.onclick = () => openEditModal(char);
+
+                if (hasMapping) {
+                    card.innerHTML = `
+                        <div class="char-letter">${char}</div>
+                        <div class="char-emoji">${emojiMarkup}</div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="char-letter" style="opacity: 0.5;">${char}</div>
+                        <div class="char-empty">+</div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Active Style Switcher
+        function changeActiveStyle() {
+            const select = document.getElementById("style-select");
+            activeStyle = select.value;
+            renderStylesDropdown();
+            renderGrid();
+            isChanged = true;
+            updateMainButton();
+        }
+
+        // Edit character modal handlers
+        function openEditModal(char) {
+            selectedChar = char;
+            document.getElementById("edit-title").textContent = `Связь для символа '${char}'`;
+            
+            const val = mappings[activeStyle][char] || "";
+            let emojiId = "";
+            let fallback = "";
+            
+            if (val) {
+                if (typeof val === "object") {
+                    emojiId = val.id || "";
+                    fallback = val.fallback || "";
+                } else {
+                    emojiId = val;
+                }
+            }
+            
+            document.getElementById("input-emoji-id").value = emojiId;
+            document.getElementById("input-fallback").value = fallback;
+            
+            document.getElementById("edit-overlay").classList.add("active");
+            document.getElementById("edit-sheet").classList.add("active");
+        }
+
+        function closeEditModal() {
+            document.getElementById("edit-overlay").classList.remove("active");
+            document.getElementById("edit-sheet").classList.remove("active");
+            selectedChar = null;
+        }
+
+        function saveCharMapping() {
+            if (!selectedChar) return;
+            const emojiId = document.getElementById("input-emoji-id").value.trim();
+            const fallback = document.getElementById("input-fallback").value.trim();
+            
+            if (!emojiId) {
+                mappings[activeStyle][selectedChar] = "";
+            } else {
+                mappings[activeStyle][selectedChar] = {
+                    id: emojiId,
+                    fallback: fallback || selectedChar
+                };
+            }
+            
+            renderGrid();
+            closeEditModal();
+            isChanged = true;
+            updateMainButton();
+        }
+
+        function removeCharMapping() {
+            if (!selectedChar) return;
+            mappings[activeStyle][selectedChar] = "";
+            renderGrid();
+            closeEditModal();
+            isChanged = true;
+            updateMainButton();
+        }
+
+        // Add Style Modal Handlers
+        function openAddStyleModal() {
+            document.getElementById("input-style-name").value = "";
+            document.getElementById("add-style-overlay").classList.add("active");
+            document.getElementById("add-style-sheet").classList.add("active");
+        }
+
+        function closeAddStyleModal() {
+            document.getElementById("add-style-overlay").classList.remove("active");
+            document.getElementById("add-style-sheet").classList.remove("active");
+        }
+
+        function createStyle() {
+            const nameInput = document.getElementById("input-style-name");
+            const styleName = nameInput.value.trim().toLowerCase();
+            
+            if (!styleName || !/^[a-z0-9_-]+$/.test(styleName)) {
+                showToast("Недопустимое название стиля!");
+                return;
+            }
+            
+            if (styles.includes(styleName)) {
+                showToast("Стиль уже существует!");
+                return;
+            }
+            
+            styles.push(styleName);
+            // Copy keys from default
+            const defaultKeys = Object.keys(mappings["default"] || {});
+            mappings[styleName] = {};
+            defaultKeys.forEach(k => {
+                mappings[styleName][k] = "";
+            });
+            
+            activeStyle = styleName;
+            
+            renderStylesDropdown();
+            renderGrid();
+            closeAddStyleModal();
+            isChanged = true;
+            updateMainButton();
+        }
+
+        function deleteCurrentStyle() {
+            if (activeStyle === "default") return;
+            
+            if (!confirm(`Вы уверены, что хотите удалить стиль "${activeStyle}"?`)) return;
+            
+            delete mappings[activeStyle];
+            styles = styles.filter(s => s !== activeStyle);
+            activeStyle = "default";
+            
+            renderStylesDropdown();
+            renderGrid();
+            isChanged = true;
+            updateMainButton();
+        }
+
+        // Bottom Main Button handler
+        function updateMainButton() {
+            if (isChanged) {
+                tg.MainButton.text = "Сохранить изменения";
+                tg.MainButton.show();
+            } else {
+                tg.MainButton.hide();
+            }
+        }
+
+        // Connect main button click
+        tg.onEvent('mainButtonClicked', async function() {
+            tg.MainButton.showProgress();
+            
+            try {
+                // Save mappings via API
+                const response = await fetch('/api/save_mapping', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        active_style: activeStyle,
+                        mappings: mappings
+                    })
+                });
+
+                if (!response.ok) throw new Error("Save failed");
+                
+                isChanged = false;
+                tg.MainButton.hideProgress();
+                updateMainButton();
+                showToast("Изменения успешно сохранены!");
+                
+                // Let the Telegram bot know that web app has saved successfully
+                // (optional: can close web app or just keep it open)
+                setTimeout(() => {
+                    tg.close();
+                }, 1000);
+            } catch (e) {
+                console.error("Error saving data:", e);
+                tg.MainButton.hideProgress();
+                showToast("Ошибка при сохранении!");
+            }
+        });
+
+        // Toast Helper
+        function showToast(text) {
+            const toast = document.getElementById("toast");
+            toast.textContent = text;
+            toast.classList.add("active");
+            setTimeout(() => {
+                toast.classList.remove("active");
+            }, 2500);
+        }
+
+        // Init load
+        loadData();
+    </script>
+</body>
+</html>
